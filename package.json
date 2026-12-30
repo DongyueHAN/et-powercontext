@@ -2,6 +2,7 @@
   "name": "et-powercontext",
   "version": "0.1.0",
   "private": true,
+  "license": "GPL-3.0-only",
   "type": "module",
   "description": "Evidence-backed facts for DeepSeek Harness",
   "exports": {
