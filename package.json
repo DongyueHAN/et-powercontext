@@ -1,0 +1,17 @@
+{
+  "name": "et-powercontext",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Evidence-backed facts for DeepSeek Harness",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "zod": "4.6.6"
+  },
+  "engines": {
+    "node": ">=22",
+    "dsh": "=0.4.0-rc.2"
+  }
+}
