@@ -1,0 +1,4 @@
+- insert:
+    - id: et-powercontext
+      name: et-powercontext
+      config: {}
