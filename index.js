@@ -27,20 +27,25 @@ const spec = {
   tables: { facts: { valueSchema: record } },
 }
 
+function visible(item) {
+  return item && !item.hidden && !item.private && !item.shared &&
+    !['hidden', 'private', 'shared'].includes(item.visibility)
+}
+
 function ordinary(session) {
   const header = session.header
-  return header && !header.delegationDepth && (!header.origin || header.origin === 'rewind')
+  return visible(header) && !header.delegationDepth && !header.origin && !header.parentSessionId && !header.isSeeded && !session.inheritedEventCount
 }
 
 function owner(message) {
   const source = message?.source
-  return source?.kind === 'user' && (source.principal == null || source.principal.kind === 'owner')
+  return visible(message) && source?.kind === 'user' && (source.principal == null || source.principal.kind === 'owner')
 }
 
 function content(message) {
   if (typeof message.content === 'string') return message.content
   if (!Array.isArray(message.content)) return ''
-  return message.content.filter(part => part.type === 'text').map(part => part.text).join('\n')
+  return message.content.filter(part => visible(part) && part.type === 'text').map(part => part.text).join('\n')
 }
 
 export async function apply(ctx) {
@@ -90,7 +95,7 @@ export async function apply(ctx) {
 
   ctx.on('session/event', (session, event) => {
     if (event.type === 'turn/end') prompts.delete(session)
-    if (!active || event.type !== 'user/message' || !ordinary(session) || !owner(event.data)) return
+    if (!active || !visible(event) || event.type !== 'user/message' || !ordinary(session) || !owner(event.data)) return
     const fact = parseFact(content(event.data))
     if (!fact) return
     const source = { session: String(session.id), seq: event.seq, time: event.time }

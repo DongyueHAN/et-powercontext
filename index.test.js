@@ -86,3 +86,17 @@ test('ignore non-owner, runtime context and subagent input', async () => {
   assert.equal(await ctx.ask(child, '我的称呼是什么'), '')
   await ctx.stop()
 })
+
+test('restricted sessions cannot contribute or receive profile facts', async () => {
+  const ctx = fixture()
+  await apply(ctx)
+  ctx.send({ id: 'public', header: {} }, '我的语言是英语', 1)
+  for (const header of [{ hidden: true }, { visibility: 'private' }, { shared: true }, { parentSessionId: 'root' }]) {
+    const session = { id: 'restricted', header }
+    ctx.send(session, '我的姓名是小林', 2)
+    assert.equal(await ctx.ask(session, '我的语言'), '')
+  }
+  assert.match(await ctx.ask({ id: 'normal', header: {} }, '我的语言'), /英语/)
+  assert.equal(ctx.rows.size, 1)
+  await ctx.stop()
+})
